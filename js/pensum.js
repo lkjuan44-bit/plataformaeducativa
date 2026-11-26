@@ -7,13 +7,17 @@ import {
   addDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Configurar worker de PDF.js
-const pdfjsLib = window["pdfjs-dist/build/pdf"];
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
 let userUid = null;
-let pensumList = []; // [{ id, code, name, credits, status: 'pendiente' | 'cursando' | 'aprobada' }]
+let pensumList = [];
 let unsubPensum = null;
+
+function getPdfLib() {
+  const lib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+  if (lib) {
+    lib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  return lib;
+}
 
 export function initPensumModule(uid) {
   userUid = uid;
@@ -33,73 +37,83 @@ async function savePensumList() {
   await setDoc(doc(db, "usuarios", userUid, "config", "pensum"), { items: pensumList });
 }
 
-// Extraer texto del PDF y detectar materias + créditos
+// Extraer bloques de texto por cercanía espacial (ideal para mallas en columnas)
 async function parsePensumPDF(file) {
+  const pdfjsLib = getPdfLib();
+  if (!pdfjsLib) {
+    throw new Error("La librería PDF.js no terminó de cargar. Recarga la página e intenta de nuevo.");
+  }
+
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-  let fullText = "";
+  let blocks = [];
 
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    // Reconstruir líneas aproximadas usando coordenada Y
-    let lastY = null;
-    let pageLines = [];
-    let currentLine = [];
 
     content.items.forEach(item => {
-      const y = Math.round(item.transform[5]);
-      if (lastY !== null && Math.abs(y - lastY) > 6) {
-        pageLines.push(currentLine.join(" "));
-        currentLine = [];
+      const str = item.str.replace(/\s+/g, " ").trim();
+      if (str.length >= 3) {
+        blocks.push(str);
       }
-      currentLine.push(item.str.trim());
-      lastY = y;
     });
-    if (currentLine.length) pageLines.push(currentLine.join(" "));
-    fullText += pageLines.join("\n") + "\n";
   }
 
-  return extractSubjectsFromText(fullText);
+  return extractSubjectsFromBlocks(blocks);
 }
 
-function extractSubjectsFromText(text) {
-  const lines = text.split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+function extractSubjectsFromBlocks(blocks) {
   const detected = [];
   const seenNames = new Set();
 
-  // Palabras comunes de encabezados de PDF que no son materias
-  const ignoreWords = /^(semestre|nivel|créditos|creditos|código|codigo|asignatura|materia|total|pensum|plan de estudios|facultad|programa|requisitos|prerrequisito|ht|hp|th)$/i;
+  // Palabras administrativas de encabezados de pensum que se deben ignorar
+  const ignorePattern = /^(semestre|nivel|cr[eé]ditos?|c[oó]digo|asignaturas?|materias?|total|pensum|plan de estudios|facultad|programa|ingenier[ií]a|licenciatura|tecnolog[ií]a|prerrequisitos?|correquisitos?|requisitos?|ht|hp|th|ti|horas|modalidad|presencial|virtual|universidad|electiva|optativa|componente|b[aá]sico|profesional|flexible|p[aá]gina|page|\d+)$/i;
 
-  lines.forEach(line => {
-    if (line.length < 5 || line.length > 95) return;
-    if (ignoreWords.test(line)) return;
+  for (let i = 0; i < blocks.length; i++) {
+    let raw = blocks[i];
 
-    // Buscar patrones típicos: [Código opcional] Nombre de Materia [Créditos 1-6]
-    // Ejemplo: "MAT101 CÁLCULO DIFERENCIAL 4" o "PROGRAMACIÓN I 3"
-    const match = line.match(/^(?:([A-Z]{2,5}[- ]?\d{2,5})\s+)?([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s:().,-]{3,65}?)(?:\s+(\d{1,2}))?$/);
-    if (match) {
-      const code = (match[1] || "").trim();
-      let name = (match[2] || "").trim();
-      const credits = match[3] && parseInt(match[3]) >= 1 && parseInt(match[3]) <= 10 ? parseInt(match[3]) : 3;
+    // Ignorar códigos puros solos (ej. "MAT101" o "10234") y palabras de encabezado
+    if (/^[A-Z]{2,5}[- ]?\d{2,6}$/i.test(raw)) continue;
+    if (ignorePattern.test(raw)) continue;
+    if (raw.length < 4 || raw.length > 75) continue;
 
-      // Limpiar números sueltos al final y filtrar líneas puramente numéricas
-      name = name.replace(/\s+\d+$/, "").trim();
-      if (name.length < 4 || /^\d+$/.test(name) || ignoreWords.test(name)) return;
+    // Debe contener al menos 3 letras seguidas (descarta símbolos, fechas o números sueltos)
+    if (!/[a-zA-ZÁÉÍÓÚáéíóúÑñ]{3,}/.test(raw)) continue;
 
-      const key = name.toLowerCase();
-      if (!seenNames.has(key)) {
-        seenNames.add(key);
-        detected.push({
-          id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          code,
-          name,
-          credits,
-          status: "pendiente"
-        });
-      }
+    // Limpiar posible código al inicio y número de créditos al final
+    let code = "";
+    const codeMatch = raw.match(/^([A-Z]{2,5}[- ]?\d{2,5})\s+(.+)$/);
+    if (codeMatch) {
+      code = codeMatch[1];
+      raw = codeMatch[2];
     }
-  });
+
+    let credits = 3;
+    const credMatch = raw.match(/^(.+?)\s+([1-8])$/);
+    if (credMatch) {
+      raw = credMatch[1];
+      credits = parseInt(credMatch[2]);
+    } else if (i + 1 < blocks.length && /^[1-8]$/.test(blocks[i + 1])) {
+      // Si el bloque inmediatamente siguiente es un número del 1 al 8, suelen ser los créditos
+      credits = parseInt(blocks[i + 1]);
+    }
+
+    const cleanName = raw.replace(/^[-:•.]+\s*|\s*[-:•.]+$/g, "").trim();
+    if (cleanName.length < 4 || ignorePattern.test(cleanName)) continue;
+
+    const key = cleanName.toLowerCase();
+    if (!seenNames.has(key)) {
+      seenNames.add(key);
+      detected.push({
+        id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        code,
+        name: cleanName,
+        credits,
+        status: "pendiente"
+      });
+    }
+  }
 
   return detected;
 }
@@ -155,7 +169,7 @@ function renderPensum() {
         </div>
         <div class="flex gap-2">
           <button class="enroll-btn flex-1 ${isEnrolled ? "bg-amber-500/20 text-amber-600 dark:text-amber-300" : "bg-indigo-600 hover:bg-indigo-500 text-white"} text-xs py-1.5 px-2.5 rounded-lg font-medium transition">
-            ${isEnrolled ? "Cursando • Editar Horario" : "+ Inscribir Semestre"}
+            ${isEnrolled ? "Cursando • Inscribir Otra" : "+ Inscribir Semestre"}
           </button>
           <button class="approve-btn bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-600 dark:text-emerald-400 text-xs py-1.5 px-2.5 rounded-lg font-medium transition" title="Marcar como ya vista/aprobada">
             ✓ Vista
@@ -163,7 +177,6 @@ function renderPensum() {
         </div>
       `;
 
-      // Abrir modal para elegir grupo, días y hora
       card.querySelector(".enroll-btn").onclick = () => {
         document.getElementById("enroll-pensum-id").value = item.id;
         document.getElementById("enroll-sub-name").value = item.name;
@@ -171,13 +184,11 @@ function renderPensum() {
         document.getElementById("enroll-modal").classList.replace("hidden", "flex");
       };
 
-      // Marcar como ya aprobada
       card.querySelector(".approve-btn").onclick = async () => {
         item.status = "aprobada";
         await savePensumList();
       };
 
-      // Eliminar si el PDF leyó alguna línea basura
       card.querySelector(".del-item-btn").onclick = async () => {
         pensumList = pensumList.filter(x => x.id !== item.id);
         await savePensumList();
@@ -196,25 +207,27 @@ function setupPensumEvents() {
     fileInput.onchange = async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      statusMsg.textContent = "Analizando PDF del pensum...";
+
+      statusMsg.textContent = `Leyendo "${file.name}"...`;
       statusMsg.classList.remove("hidden");
 
       try {
         const extracted = await parsePensumPDF(file);
         if (extracted.length === 0) {
-          statusMsg.textContent = "No se detectaron materias automáticamente (el PDF puede ser una imagen escaneada). Puedes agregarlas manualmente.";
-          return;
+          statusMsg.textContent = "El PDF parece ser una imagen escaneada sin texto seleccionable. Puedes usar '+ Agregar Manual' para añadir tus materias.";
+        } else {
+          pensumList = extracted;
+          await savePensumList();
+          statusMsg.textContent = `¡Listo! Se detectaron ${extracted.length} materias del pensum. Puedes quitar con '✕' cualquier línea que no sea una materia.`;
         }
-        pensumList = extracted;
-        await savePensumList();
-        statusMsg.textContent = `¡Listo! Se detectaron ${extracted.length} materias del pensum.`;
       } catch (err) {
-        statusMsg.textContent = "Error al leer el PDF: " + err.message;
+        statusMsg.textContent = "Error al procesar el PDF: " + err.message;
+      } finally {
+        fileInput.value = "";
       }
     };
   }
 
-  // Agregar materia manualmente al pensum por si faltó alguna
   const btnManual = document.getElementById("btn-add-pensum-manual");
   if (btnManual) {
     btnManual.onclick = async () => {
@@ -232,7 +245,6 @@ function setupPensumEvents() {
     };
   }
 
-  // Guardar inscripción (Crea materia en Notas + Bloques en Horario)
   const enrollForm = document.getElementById("enroll-form");
   if (enrollForm) {
     enrollForm.onsubmit = async (e) => {
@@ -251,7 +263,6 @@ function setupPensumEvents() {
 
       const fullName = group ? `${name} (Grupo ${group})` : name;
 
-      // 1. Crear materia en la pestaña Materias y Notas
       await addDoc(collection(db, "usuarios", userUid, "materias"), {
         name: fullName,
         credits,
@@ -259,7 +270,6 @@ function setupPensumEvents() {
         grades: []
       });
 
-      // 2. Crear cada bloque en el Horario Semanal
       for (const day of selectedDays) {
         await addDoc(collection(db, "usuarios", userUid, "horario"), {
           day,
@@ -270,7 +280,6 @@ function setupPensumEvents() {
         });
       }
 
-      // 3. Marcar como "cursando" en el Pensum
       const target = pensumList.find(p => p.id === pensumId);
       if (target) {
         target.status = "cursando";

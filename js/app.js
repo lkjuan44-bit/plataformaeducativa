@@ -10,6 +10,7 @@ import {
   query,
   orderBy
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initPensumModule } from "./pensum.js";
 
 let currentUser = null;
 let unsubscribers = [];
@@ -74,6 +75,7 @@ export function initAppForUser(user) {
   listenTasks();
   listenSubjects();
   listenSchedule();
+  initPensumModule(user.uid);
 }
 
 function clearListeners() {
@@ -379,7 +381,6 @@ function setupModalsAndForms() {
     btn.onclick = () => closeModal(btn.dataset.close);
   });
 
-  // Permiso de notificaciones del navegador / Zorin OS
   document.getElementById("btn-notify-perm").onclick = async () => {
     if (!("Notification" in window)) return alert("Tu navegador no soporta notificaciones.");
     const perm = await Notification.requestPermission();
@@ -388,7 +389,6 @@ function setupModalsAndForms() {
     }
   };
 
-  // Semestre
   document.getElementById("btn-open-semester").onclick = () => openModal("semester-modal");
   document.getElementById("btn-save-semester").onclick = async () => {
     const name = document.getElementById("sem-name").value.trim();
@@ -400,7 +400,6 @@ function setupModalsAndForms() {
     closeModal("semester-modal");
   };
 
-  // Nueva Tarea
   document.getElementById("task-form").onsubmit = async (e) => {
     e.preventDefault();
     await addDoc(collection(db, "usuarios", currentUser.uid, "recordatorios"), {
@@ -413,7 +412,6 @@ function setupModalsAndForms() {
     e.target.reset();
   };
 
-  // Nueva Materia
   document.getElementById("btn-open-subject-modal").onclick = () => {
     document.getElementById("subject-form").reset();
     openModal("subject-modal");
@@ -429,7 +427,6 @@ function setupModalsAndForms() {
     closeModal("subject-modal");
   };
 
-  // Nueva Nota en Materia
   document.getElementById("grade-form").onsubmit = async (e) => {
     e.preventDefault();
     const subId = document.getElementById("grade-subject-id").value;
@@ -445,7 +442,6 @@ function setupModalsAndForms() {
     closeModal("grade-modal");
   };
 
-  // Nuevo Bloque Horario
   document.getElementById("btn-open-schedule-modal").onclick = () => {
     document.getElementById("schedule-form").reset();
     openModal("schedule-modal");
