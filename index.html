@@ -4,42 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UniTrack | Plataforma Académica Universitaria</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="theme-color" content="#4f46e5">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
 
   <!-- ==================== 1. PANTALLA DE LOGIN / REGISTRO ==================== -->
   <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 max-w-md w-full shadow-2xl space-y-6">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full shadow-2xl space-y-6">
       <div class="text-center space-y-2">
-        <span class="inline-block bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-3 py-1 rounded-full border border-indigo-500/20">
+        <span class="inline-block bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold px-3 py-1 rounded-full border border-indigo-500/20">
           Gestión Universitaria en la Nube
         </span>
-        <h1 class="text-2xl font-bold text-white">Bienvenido a UniTrack</h1>
-        <p class="text-sm text-slate-400">Organiza tus cortes, promedios, horario y entregas en un solo lugar.</p>
+        <h1 class="text-2xl font-bold">Bienvenido a UniTrack</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Organiza tus cortes, promedios, horario y entregas en un solo lugar.</p>
       </div>
 
-      <!-- Botón Google -->
-      <button id="btn-google-login" type="button" class="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-900 font-medium py-2.5 px-4 rounded-xl transition text-sm">
+      <button id="btn-google-login" type="button" class="w-full flex items-center justify-center gap-3 bg-slate-100 hover:bg-slate-200 dark:bg-white dark:hover:bg-slate-100 text-slate-900 font-medium py-2.5 px-4 rounded-xl transition text-sm border border-slate-300 dark:border-transparent">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
         Continuar con Google
       </button>
 
       <div class="relative flex py-1 items-center">
-        <div class="flex-grow border-t border-slate-800"></div>
-        <span class="flex-shrink mx-4 text-xs text-slate-500">o con tu correo</span>
-        <div class="flex-grow border-t border-slate-800"></div>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        <span class="flex-shrink mx-4 text-xs text-slate-400">o con tu correo</span>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
       </div>
 
-      <!-- Formulario Correo/Contraseña -->
       <form id="email-auth-form" class="space-y-3">
-        <input type="email" id="auth-email" placeholder="Correo institucional o personal" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
-        <input type="password" id="auth-password" placeholder="Contraseña (mínimo 6 caracteres)" required minlength="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
-        <p id="auth-error" class="text-xs text-rose-400 hidden"></p>
+        <input type="email" id="auth-email" placeholder="Correo institucional o personal" required class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+        <input type="password" id="auth-password" placeholder="Contraseña (mínimo 6 caracteres)" required minlength="6" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+        <p id="auth-error" class="text-xs text-rose-500 hidden"></p>
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="submit" data-action="login" class="bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-sm font-medium transition">Iniciar Sesión</button>
-          <button type="submit" data-action="register" class="bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl text-sm font-medium transition">Crear Cuenta</button>
+          <button type="submit" data-action="login" class="bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-sm font-medium transition">Iniciar Sesión</button>
+          <button type="submit" data-action="register" class="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 py-2.5 rounded-xl text-sm font-medium transition">Crear Cuenta</button>
         </div>
       </form>
     </div>
@@ -49,42 +53,51 @@
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
 
     <!-- Barra Superior -->
-    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white">U</div>
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white shadow">U</div>
         <div>
-          <h1 class="text-base font-bold text-white leading-tight">UniTrack</h1>
-          <p id="user-display-name" class="text-xs text-slate-400">Cargando estudiante...</p>
+          <h1 class="text-base font-bold leading-tight">UniTrack</h1>
+          <p id="user-display-name" class="text-xs text-slate-500 dark:text-slate-400">Cargando...</p>
         </div>
       </div>
 
       <!-- Línea de tiempo del Semestre -->
-      <div class="flex-1 max-w-md mx-2">
+      <div class="flex-1 max-w-md mx-2 min-w-[200px]">
         <div class="flex justify-between text-xs mb-1">
-          <span id="semester-dates-label" class="text-slate-300">Semestre sin configurar</span>
-          <span id="semester-percent" class="font-semibold text-indigo-400">0%</span>
+          <span id="semester-dates-label" class="text-slate-600 dark:text-slate-300">Semestre sin configurar</span>
+          <span id="semester-percent" class="font-semibold text-indigo-600 dark:text-indigo-400">0%</span>
         </div>
-        <div class="w-full bg-slate-800 rounded-full h-2">
-          <div id="semester-progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
+          <div id="semester-progress-bar" class="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Controles de Usuario -->
-      <div class="flex items-center gap-2">
-        <button id="btn-open-semester" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs px-3 py-2 rounded-lg transition">
-          📅 Configurar Semestre
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-install-pwa" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-2 rounded-lg font-medium transition">
+          📲 Instalar App
         </button>
-        <button id="btn-logout" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs px-3 py-2 rounded-lg transition">
+        <button id="btn-notify-perm" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs px-2.5 py-2 rounded-lg transition" title="Activar alertas del sistema">
+          🔔
+        </button>
+        <button id="btn-theme-toggle" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs px-2.5 py-2 rounded-lg transition" title="Cambiar tema">
+          ☀️
+        </button>
+        <button id="btn-open-semester" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs px-3 py-2 rounded-lg transition">
+          📅 Semestre
+        </button>
+        <button id="btn-logout" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-xs px-3 py-2 rounded-lg transition">
           Salir
         </button>
       </div>
     </header>
 
     <!-- Navegación -->
-    <nav class="bg-slate-900/60 border-b border-slate-800 px-6 flex gap-6 text-sm overflow-x-auto">
-      <button class="tab-btn py-3 border-b-2 border-indigo-500 text-indigo-400 font-medium whitespace-nowrap" data-tab="dashboard">Resumen y Recordatorios</button>
-      <button class="tab-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap" data-tab="grades">Materias y Notas</button>
-      <button class="tab-btn py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap" data-tab="schedule">Horario Semanal</button>
+    <nav class="bg-white/70 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 px-6 flex gap-6 text-sm overflow-x-auto">
+      <button class="tab-btn py-3 border-b-2 border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-400 font-medium whitespace-nowrap" data-tab="dashboard">Resumen y Recordatorios</button>
+      <button class="tab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap" data-tab="grades">Materias y Notas</button>
+      <button class="tab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap" data-tab="schedule">Horario Semanal</button>
     </nav>
 
     <!-- Contenido -->
@@ -92,27 +105,28 @@
 
       <!-- PESTAÑA 1: RECORDATORIOS -->
       <section id="tab-dashboard" class="tab-content grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 h-fit">
-          <h2 class="text-base font-semibold mb-4 text-indigo-300">Nuevo Recordatorio</h2>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 h-fit shadow-sm">
+          <h2 class="text-base font-semibold mb-4 text-indigo-600 dark:text-indigo-300">Nuevo Recordatorio</h2>
           <form id="task-form" class="space-y-3">
-            <input type="text" id="task-title" placeholder="Ej. Parcial Corte 2 / Entrega Taller" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
-            <input type="text" id="task-subject" placeholder="Materia" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="task-title" placeholder="Ej. Parcial Corte 2 / Entrega Taller" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="task-subject" list="subjects-datalist" placeholder="Materia" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <datalist id="subjects-datalist"></datalist>
             <div class="grid grid-cols-2 gap-2">
-              <input type="date" id="task-date" required class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
-              <select id="task-priority" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
-                <option value="alta">Alta</option>
-                <option value="media" selected>Media</option>
-                <option value="baja">Baja</option>
+              <input type="date" id="task-date" required class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+              <select id="task-priority" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+                <option value="alta">Prioridad Alta</option>
+                <option value="media" selected>Prioridad Media</option>
+                <option value="baja">Prioridad Baja</option>
               </select>
             </div>
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 py-2.5 rounded-xl text-sm font-medium transition">Guardar Actividad</button>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-sm font-medium transition">Guardar Actividad</button>
           </form>
         </div>
 
-        <div class="lg:col-span-2 bg-slate-900 p-5 rounded-2xl border border-slate-800">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="text-base font-semibold text-indigo-300">Agenda de Actividades</h2>
-            <span id="tasks-counter" class="text-xs bg-slate-800 px-3 py-1 rounded-full text-slate-300">0 pendientes</span>
+            <h2 class="text-base font-semibold text-indigo-600 dark:text-indigo-300">Agenda de Actividades</h2>
+            <span id="tasks-counter" class="text-xs bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full">0 pendientes</span>
           </div>
           <div id="tasks-list" class="space-y-3"></div>
         </div>
@@ -121,16 +135,16 @@
       <!-- PESTAÑA 2: NOTAS -->
       <section id="tab-grades" class="tab-content hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
-            <p class="text-xs text-slate-400">Promedio Ponderado del Semestre</p>
-            <p id="overall-gpa" class="text-3xl font-bold text-emerald-400 mt-1">0.00</p>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Promedio Ponderado del Semestre</p>
+            <p id="overall-gpa" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0.00</p>
           </div>
-          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
-            <p class="text-xs text-slate-400">Materias Inscritas</p>
-            <p id="total-subjects" class="text-3xl font-bold text-indigo-400 mt-1">0</p>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Materias Inscritas</p>
+            <p id="total-subjects" class="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mt-1">0</p>
           </div>
-          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-center">
-            <button id="btn-add-subject" class="bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 rounded-xl text-sm font-medium transition">+ Nueva Materia</button>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-center">
+            <button id="btn-open-subject-modal" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition">+ Nueva Materia</button>
           </div>
         </div>
         <div id="subjects-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
@@ -138,15 +152,15 @@
 
       <!-- PESTAÑA 3: HORARIO -->
       <section id="tab-schedule" class="tab-content hidden">
-        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="text-base font-semibold text-indigo-300">Horario de Clases</h2>
-            <button id="btn-add-schedule" class="bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-xl text-xs font-medium">+ Añadir Bloque</button>
+            <h2 class="text-base font-semibold text-indigo-600 dark:text-indigo-300">Horario de Clases</h2>
+            <button id="btn-open-schedule-modal" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs font-medium">+ Añadir Bloque</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left border-collapse">
               <thead>
-                <tr class="bg-slate-950 text-slate-400 border-b border-slate-800">
+                <tr class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <th class="p-3">Hora</th>
                   <th class="p-3">Lunes</th>
                   <th class="p-3">Martes</th>
@@ -156,7 +170,7 @@
                   <th class="p-3">Sábado</th>
                 </tr>
               </thead>
-              <tbody id="schedule-body" class="divide-y divide-slate-800"></tbody>
+              <tbody id="schedule-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
             </table>
           </div>
         </div>
@@ -165,27 +179,140 @@
     </main>
   </div>
 
-  <!-- MODAL CONFIGURAR SEMESTRE -->
-  <div id="semester-modal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4">
-      <h3 class="text-lg font-bold text-white">Configurar Semestre</h3>
+  <!-- ==================== MODALES PERSONALIZADOS ==================== -->
+
+  <!-- Modal 1: Configurar Semestre -->
+  <div id="semester-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold">Configurar Semestre</h3>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Nombre del Periodo (ej. 2026-2)</label>
-        <input type="text" id="sem-name" placeholder="2026-2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nombre del Periodo (ej. 2026-2)</label>
+        <input type="text" id="sem-name" placeholder="2026-2" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Fecha de Inicio</label>
-        <input type="date" id="sem-start" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Fecha de Inicio</label>
+        <input type="date" id="sem-start" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
       </div>
       <div>
-        <label class="block text-xs text-slate-400 mb-1">Fecha de Finalización</label>
-        <input type="date" id="sem-end" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Fecha de Finalización</label>
+        <input type="date" id="sem-end" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="btn-close-semester" class="px-4 py-2 text-xs bg-slate-800 hover:bg-slate-700 rounded-xl">Cancelar</button>
-        <button id="btn-save-semester" class="px-4 py-2 text-xs bg-indigo-600 hover:bg-indigo-500 rounded-xl font-medium">Guardar</button>
+        <button type="button" data-close="semester-modal" class="px-4 py-2 text-xs bg-slate-200 dark:bg-slate-800 rounded-xl">Cancelar</button>
+        <button type="button" id="btn-save-semester" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-xl font-medium">Guardar</button>
       </div>
     </div>
+  </div>
+
+  <!-- Modal 2: Nueva Materia (con Color) -->
+  <div id="subject-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <form id="subject-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold">Nueva Materia</h3>
+      <div>
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nombre de la Asignatura</label>
+        <input type="text" id="sub-name" required placeholder="Ej. Cálculo Integral" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Créditos</label>
+          <input type="number" id="sub-credits" value="3" min="1" max="15" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Color Identificador</label>
+          <select id="sub-color" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <option value="indigo">Índigo</option>
+            <option value="emerald">Esmeralda</option>
+            <option value="sky">Azul Cielo</option>
+            <option value="amber">Ámbar</option>
+            <option value="rose">Rosa / Coral</option>
+            <option value="purple">Púrpura</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="subject-modal" class="px-4 py-2 text-xs bg-slate-200 dark:bg-slate-800 rounded-xl">Cancelar</button>
+        <button type="submit" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-xl font-medium">Crear Materia</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal 3: Registrar Corte / Nota -->
+  <div id="grade-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <form id="grade-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold">Registrar Evaluación</h3>
+      <input type="hidden" id="grade-subject-id">
+      <div>
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nombre del Corte o Actividad</label>
+        <input type="text" id="grade-label" required placeholder="Ej. Primer Corte (30%)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Nota (0.0 - 5.0)</label>
+          <input type="number" id="grade-score" step="0.01" min="0" max="5" required placeholder="4.2" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Porcentaje (%)</label>
+          <input type="number" id="grade-weight" min="1" max="100" required placeholder="30" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="grade-modal" class="px-4 py-2 text-xs bg-slate-200 dark:bg-slate-800 rounded-xl">Cancelar</button>
+        <button type="submit" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-xl font-medium">Guardar Nota</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal 4: Añadir Bloque Horario -->
+  <div id="schedule-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <form id="schedule-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold">Añadir Bloque de Clase</h3>
+      <div>
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Día de la Semana</label>
+        <select id="sched-day" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+          <option value="Lunes">Lunes</option>
+          <option value="Martes">Martes</option>
+          <option value="Miércoles">Miércoles</option>
+          <option value="Jueves">Jueves</option>
+          <option value="Viernes">Viernes</option>
+          <option value="Sábado">Sábado</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hora Inicio</label>
+          <input type="time" id="sched-start" value="07:00" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hora Fin</label>
+          <input type="time" id="sched-end" value="09:00" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Materia</label>
+        <input type="text" id="sched-subject" list="subjects-datalist" required placeholder="Ej. Física Mecánica" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Aula / Salón</label>
+          <input type="text" id="sched-room" placeholder="Ej. Bloque B - 301" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Color</label>
+          <select id="sched-color" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <option value="indigo">Índigo</option>
+            <option value="emerald">Esmeralda</option>
+            <option value="sky">Azul Cielo</option>
+            <option value="amber">Ámbar</option>
+            <option value="rose">Rosa / Coral</option>
+            <option value="purple">Púrpura</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="schedule-modal" class="px-4 py-2 text-xs bg-slate-200 dark:bg-slate-800 rounded-xl">Cancelar</button>
+        <button type="submit" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-xl font-medium">Agregar</button>
+      </div>
+    </form>
   </div>
 
   <script type="module" src="js/auth.js"></script>

@@ -1,0 +1,17 @@
+{
+  "name": "UniTrack | Plataforma Académica Universitaria",
+  "short_name": "UniTrack",
+  "description": "Gestión de notas, promedio ponderado, horario semanal y recordatorios universitarios.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
