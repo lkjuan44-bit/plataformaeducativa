@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <meta name="theme-color" content="#4f46e5">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = { darkMode: 'class' };
@@ -23,7 +24,7 @@
           Gestión Universitaria en la Nube
         </span>
         <h1 class="text-2xl font-bold">Bienvenido a UniTrack</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Organiza tus cortes, promedios, horario y entregas en un solo lugar.</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Organiza tus cortes, promedios, pensum, horario y entregas en un solo lugar.</p>
       </div>
 
       <button id="btn-google-login" type="button" class="w-full flex items-center justify-center gap-3 bg-slate-100 hover:bg-slate-200 dark:bg-white dark:hover:bg-slate-100 text-slate-900 font-medium py-2.5 px-4 rounded-xl transition text-sm border border-slate-300 dark:border-transparent">
@@ -98,6 +99,7 @@
       <button class="tab-btn py-3 border-b-2 border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-400 font-medium whitespace-nowrap" data-tab="dashboard">Resumen y Recordatorios</button>
       <button class="tab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap" data-tab="grades">Materias y Notas</button>
       <button class="tab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap" data-tab="schedule">Horario Semanal</button>
+      <button class="tab-btn py-3 border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap" data-tab="pensum">Pensum y Matrícula (PDF)</button>
     </nav>
 
     <!-- Contenido -->
@@ -173,6 +175,52 @@
               <tbody id="schedule-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: PENSUM Y MATRÍCULA PDF -->
+      <section id="tab-pensum" class="tab-content hidden space-y-6">
+        <!-- Cargador PDF y Progreso de Carrera -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <h2 class="text-base font-bold text-indigo-600 dark:text-indigo-300">Malla Curricular / Pensum (PDF)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Sube el PDF de tu pensum para detectar tus materias, ver cuáles te faltan e inscribir tu horario con un clic.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-add-pensum-manual" type="button" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700">
+                + Agregar Manual
+              </button>
+              <label class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 py-2 rounded-xl font-medium cursor-pointer transition">
+                📄 Subir Pensum PDF
+                <input type="file" id="pensum-pdf-input" accept="application/pdf" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <p id="pensum-upload-status" class="text-xs text-indigo-500 hidden"></p>
+
+          <!-- Barra de avance general de la carrera -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span id="pensum-career-progress" class="font-medium">0 de 0 materias aprobadas (0%)</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2.5">
+              <div id="pensum-career-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Materias que faltan por cursar -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">Materias Pendientes por Cursar</h3>
+          <div id="pensum-pending-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Materias ya aprobadas -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Materias Ya Vistas / Aprobadas</h3>
+          <div id="pensum-approved-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
         </div>
       </section>
 
@@ -311,6 +359,75 @@
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" data-close="schedule-modal" class="px-4 py-2 text-xs bg-slate-200 dark:bg-slate-800 rounded-xl">Cancelar</button>
         <button type="submit" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-xl font-medium">Agregar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal 5: Inscribir Materia desde Pensum (Grupo, Días y Hora) -->
+  <div id="enroll-modal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <form id="enroll-form" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold">Inscribir Materia al Semestre</h3>
+      <input type="hidden" id="enroll-pensum-id">
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="col-span-2">
+          <label class="block text-xs text-slate-500 mb-1">Materia</label>
+          <input type="text" id="enroll-sub-name" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Créditos</label>
+          <input type="number" id="enroll-sub-credits" min="1" max="15" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Grupo (ej. 01, B2)</label>
+          <input type="text" id="enroll-group" placeholder="Grupo 01" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Salón / Aula</label>
+          <input type="text" id="enroll-room" placeholder="Bloque C - 102" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-500 mb-1.5">Días de Clase</label>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <label class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 cursor-pointer"><input type="checkbox" name="enroll-days" value="Lunes"> Lun</label>
+          <label class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 cursor-pointer"><input type="checkbox" name="enroll-days" value="Martes"> Mar</label>
+          <label class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 cursor-pointer"><input type="checkbox" name="enroll-days" value="Miércoles"> Mié</label>
+          <label class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 cursor-pointer"><input type="checkbox" name="enroll-days" value="Jueves"> Jue</label>
+          <label class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 cursor-pointer"><input type="checkbox" name="enroll-days" value="Viernes"> Vie</label>
+          <label class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-800 cursor-pointer"><input type="checkbox" name="enroll-days" value="Sábado"> Sáb</label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Hora Inicio</label>
+          <input type="time" id="enroll-start" value="07:00" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Hora Fin</label>
+          <input type="time" id="enroll-end" value="09:00" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Color</label>
+          <select id="enroll-color" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <option value="indigo">Índigo</option>
+            <option value="emerald">Esmeralda</option>
+            <option value="sky">Azul Cielo</option>
+            <option value="amber">Ámbar</option>
+            <option value="rose">Rosa</option>
+            <option value="purple">Púrpura</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close="enroll-modal" class="px-4 py-2 text-xs bg-slate-200 dark:bg-slate-800 rounded-xl">Cancelar</button>
+        <button type="submit" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-xl font-medium">Inscribir y Agendar</button>
       </div>
     </form>
   </div>
